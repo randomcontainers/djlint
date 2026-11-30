@@ -35,8 +35,9 @@ test:
       echo "expected djlint, version $VERSION, got: $(cat version.txt)" >&2; exit 1
     fi
     # pip must install the wheel compiled with mypyc, not the pure Python one.
-    # Upstream's own tests run only the Python source.
-    for module in djlint djlint.lint djlint.settings djlint.formatter.indent; do
+    # Upstream tests a compiled build only with its newest Python on x86_64
+    # Linux. djlint/__init__.py is not compiled; the command line is djlint._cli.
+    for module in djlint._cli djlint.lint djlint.settings djlint.formatter.indent; do
       /usr/local/lib/djlint/bin/python -I -c "import $module as m; print(m.__file__)" > module.txt
       case "$(cat module.txt)" in
         */djlint/*.so) ;;

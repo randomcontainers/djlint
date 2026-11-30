@@ -54,7 +54,7 @@ The [djLint documentation](https://djlint.com/docs/configuration/) lists the set
 ## What is in the image
 
 - `djlint` in `/usr/local/bin`, linked from a virtual environment in `/usr/local/lib/djlint` that uses the distro's `python3`.
-- djLint's wheels for Linux, which upstream compiles with [mypyc](https://mypyc.readthedocs.io/). The compiled code of every djLint module except `__main__`, together with mypyc's runtime, is one shared library in the virtual environment's `site-packages` directory, named `<hash>__mypyc.cpython-*.so`. The `.so` files in `site-packages/djlint/` are small modules that load it, and the `.py` files next to them are the source it was compiled from.
+- djLint's wheels for Linux, which upstream compiles with [mypyc](https://mypyc.readthedocs.io/). The compiled code of every djLint module except the package's `__init__` and `__main__`, together with mypyc's runtime, is one shared library in the virtual environment's `site-packages` directory, named `<hash>__mypyc.cpython-*.so`. The `.so` files in `site-packages/djlint/` are small modules that load it, and the `.py` files next to them are the source it was compiled from.
 - Its dependencies click, regex, PyYAML, pathspec and json5; jsbeautifier and cssbeautifier, which format CSS and JavaScript; and EditorConfig, which they use. All are installed from `requirements.lock`.
 - pip, which stays in the virtual environment.
 
