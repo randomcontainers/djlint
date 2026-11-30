@@ -19,7 +19,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
   ghcr.io/randomcontainers/djlint --profile=django templates
 ```
 
-The profiles are `django`, `jinja`, `nunjucks`, `handlebars`, `liquid`, `golang`, `angular`, `tera`, `askama` and `html`. `-e` checks files with another extension, such as `-e html.j2` or `-e jinja`.
+The profiles are `django`, `jinja`, `nunjucks`, `handlebars`, `liquid`, `golang`, `angular`, `tera`, `askama`, `mako` and `html`. `-e` checks files with another extension, such as `-e html.j2` or `-e jinja`.
 
 `--check` prints a diff for each template the formatter would change, without changing it. `--reformat` rewrites them in place:
 
@@ -47,9 +47,9 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
 
 ## Configuration
 
-djLint looks for its settings starting at the first path you pass and going up to `/`. It stops at the first directory that holds `.git`, `.hg`, `pyproject.toml`, `djlint.toml`, `.djlint.toml` or `.djlintrc`, and reads the `[tool.djlint]` table of `pyproject.toml` there, or else `djlint.toml` or `.djlint.toml`, or else `.djlintrc`, which is JSON. Directories above the mount are not in the container, so mount the directory that holds the file, usually the root of your repository. `--configuration path/to/file`, with the file under `/work`, adds settings from another file; the project's own file wins where both set the same thing, unless you also pass `--prefer-configuration`.
+djLint looks for its settings starting at the first path you pass and going up to `/`. It stops at the first directory that holds `djlint.toml`, `.djlint.toml`, `.djlintrc`, `.djlint_rules.yaml`, a `pyproject.toml` with a `[tool.djlint]` table, `.git` or `.hg`, and reads the `[tool.djlint]` table of `pyproject.toml` there, or else `djlint.toml` or `.djlint.toml`, or else `.djlintrc`, which is JSON. A `pyproject.toml` without that table does not stop the search. Directories above the mount are not in the container, so mount the directory that holds the file, usually the root of your repository. `--configuration path/to/file`, with the file under `/work`, adds settings from another file; the project's own file wins where both set the same thing, unless you also pass `--prefer-configuration`.
 
-The [djLint documentation](https://djlint.com/docs/configuration/) lists the settings, such as `profile`, `ignore`, `indent` and `max_line_length`. In the project root, an `.editorconfig` section for HTML files with `indent_size` or `max_line_length` sets the defaults for those two, and `--use-gitignore` skips the paths that `.gitignore` matches.
+The [djLint documentation](https://djlint.com/docs/configuration/) lists the settings, such as `profile`, `ignore`, `indent` and `max_line_length`. `indent_size` and `max_line_length` in an `.editorconfig` section that matches a template set the defaults for those two. djLint reads `.editorconfig` files as editors do, nearest first, from the template's directory up to the project root or to a file with `root = true`. `--use-gitignore` skips the paths that `.gitignore` matches.
 
 ## What is in the image
 
