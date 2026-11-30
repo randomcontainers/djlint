@@ -153,8 +153,9 @@ test:
     cd ci || exit 1
     printf '%s' '<div style="asdf"></div>' > style.html
     rc=0; GITHUB_ACTIONS=true djlint style.html > github.txt || rc=$?
-    if [ "$rc" != 1 ] || ! grep -qxF '::warning file=style.html,line=1,col=1::H021 Inline styles should be avoided.' github.txt; then
-      echo "djlint with GITHUB_ACTIONS=true exited with $rc and printed:" >&2; cat github.txt >&2; exit 1
+    if [ "$rc" != 1 ] || ! grep -qxF '::warning file=style.html,line=1,col=1,endLine=1,endColumn=11::H021 Inline styles should be avoided.' github.txt; then
+      # Prefixed, or the Actions runner takes the lines for workflow commands.
+      echo "djlint with GITHUB_ACTIONS=true exited with $rc and printed:" >&2; sed 's/^/| /' github.txt >&2; exit 1
     fi
     rc=0; djlint --sarif style.html > style.sarif || rc=$?
     test "$rc" = 1 || { echo "djlint --sarif exited with $rc" >&2; cat style.sarif >&2; exit 1; }
