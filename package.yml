@@ -106,14 +106,19 @@ test:
     fi
     djlint --profile=django --check if.html > recheck.txt || { echo "djlint --check exited with $? after --reformat" >&2; cat recheck.txt >&2; exit 1; }
     grep -qxF '0 files would be updated.' recheck.txt || { cat recheck.txt >&2; exit 1; }
-    # More than one file is checked in a pool of worker processes.
+    # djLint starts a worker process only for each 64 KiB of templates, so
+    # three files of 68 kB are checked in parallel when there are 2+ CPUs.
+    i=0
+    while [ "$i" -lt 2000 ]; do
+      printf '%s\n' '<div><p>nice stuff here</p></div>'; i=$((i + 1))
+    done > large.html
     mkdir -p many/a many/b
     for file in many/a/one.html many/a/two.html many/b/three.html; do
-      printf '%s' '<div><p>nice stuff here</p></div>' > "$file"
+      cp large.html "$file"
     done
     rc=0; djlint --check many > many.txt 2> many.err || rc=$?
     if [ "$rc" != 1 ] || ! grep -qxF '3 files would be updated.' many.txt; then
-      echo "djlint --check many exited with $rc and printed:" >&2; cat many.txt many.err >&2; exit 1
+      echo "djlint --check many exited with $rc and printed:" >&2; tail -n 5 many.txt >&2; cat many.err >&2; exit 1
     fi
   - |
     # Inputs and expected output come from djLint's own test suite.
