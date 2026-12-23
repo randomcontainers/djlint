@@ -31,6 +31,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import textwrap
@@ -41,8 +42,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 BEAUTIFIERS = ("jsbeautifier", "cssbeautifier")
 JSB_REPO = "https://github.com/beautifier/js-beautify"
-JSB_REF = "https://api.github.com/repos/beautifier/js-beautify/git/ref/tags/v{version}"
-JSB_TAG = "https://api.github.com/repos/beautifier/js-beautify/git/tags/{sha}"
 JSB_FILE = "https://raw.githubusercontent.com/beautifier/js-beautify/{commit}/{path}"
 # Lines the MIT license text must still contain, so that a change of terms
 # is looked at before it reaches the images.
@@ -107,12 +106,16 @@ def has_license_file(wheel):
 
 
 def tag_commit(version):
-    ref = json.loads(fetch(JSB_REF.format(version=version)))["object"]
-    if ref["type"] == "tag":
-        ref = json.loads(fetch(JSB_TAG.format(sha=ref["sha"])))["object"]
-    if ref["type"] != "commit" or not re.fullmatch(r"[0-9a-f]{40}", ref["sha"]):
-        sys.exit(f"js-beautify tag v{version} does not point to a commit")
-    return ref["sha"]
+    """The commit of a js-beautify tag. git needs no GitHub API request, which are limited per address."""
+    tag = f"refs/tags/v{version}"
+    command = ["git", "ls-remote", JSB_REPO, tag, f"{tag}^{{}}"]
+    lines = subprocess.run(command, capture_output=True, text=True, check=True, timeout=120).stdout.splitlines()
+    refs = {ref: sha for sha, ref in (line.split("\t") for line in lines)}
+    # An annotated tag is listed a second time with the commit it points to.
+    commit = refs.get(f"{tag}^{{}}") or refs.get(tag)
+    if not commit or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        sys.exit(f"js-beautify has no tag v{version}")
+    return commit
 
 
 def beautifier_files(name, version, hashes):
